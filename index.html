@@ -1,0 +1,1619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PeekCodeX — Smart Data Cleaner & ML Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --cyan: #00f5ff;
+      --purple: #a855f7;
+      --pink: #ec4899;
+      --blue: #3b82f6;
+      --green: #10b981;
+      --orange: #f59e0b;
+      --dark: #030712;
+      --dark2: #0f172a;
+      --dark3: #1e293b;
+      --glass: rgba(255,255,255,0.04);
+      --glass-border: rgba(255,255,255,0.08);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--dark);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--dark); }
+    ::-webkit-scrollbar-thumb { background: var(--cyan); border-radius: 2px; }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+      padding: 1rem 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(3,7,18,0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .nav-logo {
+      font-size: 1.3rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: #94a3b8; text-decoration: none; font-size: 0.85rem;
+      font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--cyan); }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    #three-canvas {
+      position: absolute; inset: 0; z-index: 0;
+    }
+    .hero-content {
+      position: relative; z-index: 2;
+      text-align: center; padding: 2rem;
+      max-width: 900px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: rgba(0,245,255,0.08);
+      border: 1px solid rgba(0,245,255,0.25);
+      border-radius: 100px; padding: 0.4rem 1.2rem;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--cyan);
+      margin-bottom: 1.5rem;
+      animation: fadeInDown 0.8s ease both;
+    }
+    .badge-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--cyan);
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.5); }
+    }
+    .hero-title {
+      font-size: clamp(3rem, 8vw, 6.5rem);
+      font-weight: 700; line-height: 1.05;
+      letter-spacing: -2px;
+      animation: fadeInUp 0.9s ease 0.1s both;
+    }
+    .hero-title .line1 { display: block; color: #f1f5f9; }
+    .hero-title .line2 {
+      display: block;
+      background: linear-gradient(135deg, var(--cyan) 0%, var(--purple) 50%, var(--pink) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      margin-top: 1.5rem; font-size: 1.15rem; color: #64748b;
+      font-weight: 400; line-height: 1.7;
+      animation: fadeInUp 0.9s ease 0.2s both;
+      max-width: 600px; margin-left: auto; margin-right: auto;
+    }
+    .hero-sub span { color: var(--cyan); font-weight: 600; }
+    .hero-cta {
+      margin-top: 2.5rem; display: flex; gap: 1rem;
+      justify-content: center; flex-wrap: wrap;
+      animation: fadeInUp 0.9s ease 0.3s both;
+    }
+    .btn-primary {
+      padding: 0.85rem 2rem; border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #000; font-weight: 700; font-size: 0.9rem;
+      border: none; cursor: pointer; text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 30px rgba(0,245,255,0.3);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 0 50px rgba(0,245,255,0.5); }
+    .btn-ghost {
+      padding: 0.85rem 2rem; border-radius: 12px;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      color: #e2e8f0; font-weight: 600; font-size: 0.9rem;
+      cursor: pointer; text-decoration: none;
+      transition: all 0.2s; backdrop-filter: blur(10px);
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); }
+
+    .hero-stats {
+      margin-top: 3rem; display: flex; gap: 2.5rem;
+      justify-content: center; flex-wrap: wrap;
+      animation: fadeInUp 0.9s ease 0.4s both;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat-num {
+      font-size: 2rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-stat-label { font-size: 0.75rem; color: #475569; text-transform: uppercase; letter-spacing: 1px; }
+
+    /* ── SECTION BASE ── */
+    section { padding: 6rem 2rem; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    .section-tag {
+      display: inline-block;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 2px;
+      text-transform: uppercase; color: var(--cyan);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700; letter-spacing: -1px; line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .section-sub { color: #64748b; font-size: 1rem; line-height: 1.7; max-width: 600px; }
+
+    /* ── PIPELINE ── */
+    #pipeline { background: var(--dark2); }
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0; margin-top: 4rem; position: relative;
+    }
+    .pipeline-grid::before {
+      content: '';
+      position: absolute; top: 50%; left: 5%; right: 5%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple), var(--pink));
+      transform: translateY(-50%);
+      z-index: 0;
+    }
+    .pipeline-step {
+      position: relative; z-index: 1;
+      display: flex; flex-direction: column; align-items: center;
+      text-align: center; padding: 1.5rem 1rem;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .pipeline-step:hover { transform: translateY(-8px); }
+    .pipeline-step:hover .step-icon { box-shadow: 0 0 40px var(--step-color); }
+    .step-num {
+      font-size: 0.65rem; font-weight: 700; letter-spacing: 1px;
+      color: #475569; text-transform: uppercase; margin-bottom: 0.75rem;
+    }
+    .step-icon {
+      width: 70px; height: 70px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.8rem; margin-bottom: 1rem;
+      background: var(--dark3);
+      border: 2px solid var(--step-color);
+      box-shadow: 0 0 20px rgba(0,0,0,0.5);
+      transition: box-shadow 0.3s;
+      position: relative;
+    }
+    .step-icon::after {
+      content: '';
+      position: absolute; inset: -4px; border-radius: 24px;
+      border: 1px solid var(--step-color);
+      opacity: 0.3;
+    }
+    .step-label { font-size: 0.82rem; font-weight: 600; color: #cbd5e1; }
+    .step-desc { font-size: 0.72rem; color: #475569; margin-top: 0.3rem; line-height: 1.4; }
+
+    /* ── FEATURES ── */
+    #features { background: var(--dark); }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .feature-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px; padding: 2rem;
+      transition: all 0.3s; cursor: default;
+      position: relative; overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--card-color), transparent);
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .feature-card:hover { border-color: var(--card-color); transform: translateY(-4px); }
+    .feature-card:hover::before { opacity: 1; }
+    .feature-icon {
+      width: 50px; height: 50px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1.2rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .feature-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .feature-desc { font-size: 0.85rem; color: #64748b; line-height: 1.6; }
+    .feature-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+    .tag {
+      font-size: 0.68rem; font-weight: 600; letter-spacing: 0.5px;
+      padding: 0.25rem 0.6rem; border-radius: 6px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #94a3b8;
+    }
+
+    /* ── ML SECTION ── */
+    #ml { background: var(--dark2); }
+    .ml-tabs {
+      display: flex; gap: 0.5rem; margin-top: 2rem; margin-bottom: 3rem;
+      background: var(--dark3); border-radius: 14px; padding: 0.4rem;
+      width: fit-content;
+    }
+    .ml-tab {
+      padding: 0.6rem 1.5rem; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      border: none; background: transparent; color: #64748b;
+      transition: all 0.3s;
+    }
+    .ml-tab.active {
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #000;
+    }
+    .ml-panel { display: none; }
+    .ml-panel.active { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start; }
+    .ml-info h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
+    .ml-info p { color: #64748b; line-height: 1.7; margin-bottom: 1.5rem; }
+    .ml-formula {
+      background: var(--dark3); border: 1px solid var(--glass-border);
+      border-radius: 14px; padding: 1.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem; color: var(--cyan);
+      margin-bottom: 1.5rem; line-height: 1.8;
+    }
+    .ml-formula .comment { color: #475569; }
+    .ml-formula .keyword { color: var(--purple); }
+    .ml-formula .value { color: var(--green); }
+    .ml-steps { list-style: none; }
+    .ml-steps li {
+      display: flex; align-items: flex-start; gap: 0.75rem;
+      padding: 0.6rem 0; border-bottom: 1px solid var(--glass-border);
+      font-size: 0.85rem; color: #94a3b8;
+    }
+    .ml-steps li:last-child { border-bottom: none; }
+    .ml-step-num {
+      min-width: 24px; height: 24px; border-radius: 6px;
+      background: linear-gradient(135deg, var(--cyan), var(--blue));
+      color: #000; font-size: 0.7rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .chart-container {
+      background: var(--dark3); border: 1px solid var(--glass-border);
+      border-radius: 20px; padding: 1.5rem;
+    }
+    .chart-title { font-size: 0.85rem; font-weight: 600; color: #94a3b8; margin-bottom: 1rem; }
+
+    /* ── DATA FLOW DIAGRAM ── */
+    #dataflow { background: var(--dark); }
+    .flow-canvas-wrap {
+      margin-top: 3rem; position: relative;
+      background: var(--dark3); border: 1px solid var(--glass-border);
+      border-radius: 24px; padding: 2rem; overflow: hidden;
+    }
+    #flow-svg {
+      width: 100%; height: 420px;
+    }
+
+    /* ── CODE SHOWCASE ── */
+    #code { background: var(--dark2); }
+    .code-window {
+      margin-top: 3rem;
+      background: #0d1117; border: 1px solid var(--glass-border);
+      border-radius: 20px; overflow: hidden;
+    }
+    .code-titlebar {
+      display: flex; align-items: center; gap: 0.5rem;
+      padding: 1rem 1.5rem;
+      background: rgba(255,255,255,0.03);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-red { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green { background: #28c840; }
+    .code-filename {
+      margin-left: 0.5rem; font-size: 0.8rem; color: #475569;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .code-tabs { display: flex; gap: 0; margin-left: auto; }
+    .code-tab {
+      padding: 0.3rem 1rem; font-size: 0.75rem; cursor: pointer;
+      border: none; background: transparent; color: #475569;
+      font-family: 'JetBrains Mono', monospace;
+      border-bottom: 2px solid transparent; transition: all 0.2s;
+    }
+    .code-tab.active { color: var(--cyan); border-bottom-color: var(--cyan); }
+    .code-body {
+      padding: 1.5rem; font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem; line-height: 1.8; overflow-x: auto;
+      max-height: 380px; overflow-y: auto;
+    }
+    .code-snippet { display: none; }
+    .code-snippet.active { display: block; }
+    .kw { color: #ff7b72; }
+    .fn { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .cm { color: #8b949e; }
+    .num { color: #79c0ff; }
+    .var { color: #ffa657; }
+    .op { color: #ff7b72; }
+    .ln { color: #30363d; user-select: none; margin-right: 1.5rem; display: inline-block; width: 2rem; text-align: right; }
+
+    /* ── METRICS ── */
+    #metrics { background: var(--dark); }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .metric-card {
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: 20px; padding: 2rem; text-align: center;
+      position: relative; overflow: hidden;
+      transition: transform 0.3s;
+    }
+    .metric-card:hover { transform: translateY(-4px); }
+    .metric-card::after {
+      content: '';
+      position: absolute; bottom: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--m-color), transparent);
+    }
+    .metric-value {
+      font-size: 3rem; font-weight: 700; line-height: 1;
+      background: linear-gradient(135deg, var(--m-color), white);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    .metric-label { font-size: 0.85rem; color: #64748b; font-weight: 500; }
+    .metric-sub { font-size: 0.72rem; color: #334155; margin-top: 0.3rem; }
+
+    /* ── ABOUT ── */
+    #about { background: var(--dark2); }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; margin-top: 3rem; }
+    .about-visual {
+      position: relative; height: 400px;
+    }
+    #about-canvas { width: 100%; height: 100%; border-radius: 20px; }
+    .about-text h2 { font-size: 2.2rem; font-weight: 700; margin-bottom: 1rem; }
+    .about-text p { color: #64748b; line-height: 1.8; margin-bottom: 1.5rem; }
+    .about-list { list-style: none; }
+    .about-list li {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.5rem 0; font-size: 0.9rem; color: #94a3b8;
+    }
+    .about-list li::before {
+      content: '▸'; color: var(--cyan); font-size: 0.8rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark); border-top: 1px solid var(--glass-border);
+      padding: 3rem 2rem; text-align: center;
+    }
+    .footer-logo {
+      font-size: 1.5rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--cyan), var(--purple));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+    .footer-sub { color: #334155; font-size: 0.85rem; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+    @keyframes glow {
+      0%,100% { box-shadow: 0 0 20px rgba(0,245,255,0.2); }
+      50% { box-shadow: 0 0 50px rgba(0,245,255,0.5); }
+    }
+    @keyframes spin3d {
+      from { transform: rotateY(0deg) rotateX(10deg); }
+      to { transform: rotateY(360deg) rotateX(10deg); }
+    }
+    @keyframes dash {
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes nodeAppear {
+      from { opacity: 0; transform: scale(0.5); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── SCROLL REVEAL ── */
+    .reveal {
+      opacity: 0; transform: translateY(40px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .ml-panel.active { grid-template-columns: 1fr; }
+      .about-grid { grid-template-columns: 1fr; }
+      .pipeline-grid::before { display: none; }
+      nav { padding: 1rem; }
+      .nav-links { display: none; }
+    }
+
+    /* ── TOOLTIP ── */
+    .tooltip {
+      position: absolute; background: var(--dark3);
+      border: 1px solid var(--glass-border); border-radius: 10px;
+      padding: 0.75rem 1rem; font-size: 0.8rem; color: #e2e8f0;
+      pointer-events: none; z-index: 100; max-width: 220px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .tooltip.show { opacity: 1; }
+
+    /* ── PROGRESS BARS ── */
+    .progress-wrap { margin-top: 1rem; }
+    .progress-item { margin-bottom: 0.75rem; }
+    .progress-label { display: flex; justify-content: space-between; font-size: 0.78rem; color: #94a3b8; margin-bottom: 0.3rem; }
+    .progress-bar { height: 6px; background: var(--dark3); border-radius: 3px; overflow: hidden; }
+    .progress-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      width: 0; transition: width 1.5s ease;
+    }
+
+    /* ── GLOWING ORBS ── */
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(80px); pointer-events: none; z-index: 0;
+    }
+    .orb-1 { width: 400px; height: 400px; background: rgba(0,245,255,0.06); top: -100px; left: -100px; }
+    .orb-2 { width: 300px; height: 300px; background: rgba(168,85,247,0.06); bottom: -50px; right: -50px; }
+
+    /* ── INTERACTIVE NODES ── */
+    .node-graph {
+      position: relative; height: 350px; margin-top: 2rem;
+    }
+    .node {
+      position: absolute; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; text-align: center;
+      cursor: pointer; transition: all 0.3s;
+      border: 2px solid;
+      animation: nodeAppear 0.5s ease both;
+    }
+    .node:hover { transform: scale(1.15); z-index: 10; }
+    .node-label {
+      position: absolute; bottom: -22px; left: 50%; transform: translateX(-50%);
+      font-size: 0.65rem; color: #64748b; white-space: nowrap;
+    }
+    .edge {
+      position: absolute; pointer-events: none;
+      background: linear-gradient(90deg, var(--cyan), var(--purple));
+      height: 2px; transform-origin: left center;
+      opacity: 0.3;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">PeekCodeX</div>
+  <ul class="nav-links">
+    <li><a href="#pipeline">Pipeline</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#ml">ML Engine</a></li>
+    <li><a href="#code">Code</a></li>
+    <li><a href="#metrics">Metrics</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="badge-dot"></div>
+      Class Presentation · Data Science Project
+    </div>
+    <h1 class="hero-title">
+      <span class="line1">PeekCodeX</span>
+      <span class="line2">Data Cleaner + ML Predictor</span>
+    </h1>
+    <p class="hero-sub">
+      An intelligent Python tool that <span>cleans messy datasets</span> and
+      automatically applies <span>Naive Bayes</span> or <span>Linear Regression</span>
+      — all from a single interactive CLI.
+    </p>
+    <div class="hero-cta">
+      <a href="#pipeline" class="btn-primary">Explore the Pipeline</a>
+      <a href="#ml" class="btn-ghost">See ML Engine</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="4">0</div>
+        <div class="hero-stat-label">File Formats</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="7">0</div>
+        <div class="hero-stat-label">Pipeline Steps</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="2">0</div>
+        <div class="hero-stat-label">ML Algorithms</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-count="100">0</div>
+        <div class="hero-stat-label">% Auto-Detect</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PIPELINE -->
+<section id="pipeline">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">How It Works</span>
+      <h2 class="section-title">7-Step Intelligent Pipeline</h2>
+      <p class="section-sub">Every dataset goes through a structured, interactive cleaning process before ML is applied.</p>
+    </div>
+    <div class="pipeline-grid reveal">
+      <div class="pipeline-step" style="--step-color: #00f5ff" onclick="showTooltip(this, 'Supports CSV, Excel (.xlsx/.xls), JSON, and TSV files. Auto-detects format from extension.')">
+        <div class="step-num">Step 01</div>
+        <div class="step-icon">📂</div>
+        <div class="step-label">Load File</div>
+        <div class="step-desc">CSV · Excel · JSON · TSV</div>
+      </div>
+      <div class="pipeline-step" style="--step-color: #a855f7" onclick="showTooltip(this, 'Scans for missing values, duplicates, format issues, and outliers using IQR method.')">
+        <div class="step-num">Step 02</div>
+        <div class="step-icon">🔍</div>
+        <div class="step-label">Data Report</div>
+        <div class="step-desc">Issues · Stats · Flags</div>
+      </div>
+      <div class="pipeline-step" style="--step-color: #ec4899" onclick="showTooltip(this, 'Fill with mean, median, mode, custom value, forward/backward fill, or drop rows.')">
+        <div class="step-num">Step 03</div>
+        <div class="step-icon">🩹</div>
+        <div class="step-label">Fix Missing</div>
+        <div class="step-desc">7 fill strategies</div>
+      </div>
+      <div class="pipeline-step" style="--step-color: #f59e0b" onclick="showTooltip(this, 'Detect and remove duplicate rows. Keep first, keep last, or leave as-is.')">
+        <div class="step-num">Step 04</div>
+        <div class="step-icon">🗑️</div>
+        <div class="step-label">Duplicates</div>
+        <div class="step-desc">Keep first · Keep last</div>
+      </div>
+      <div class="pipeline-step" style="--step-color: #10b981" onclick="showTooltip(this, 'Detect numeric data stored as text strings and convert them properly.')">
+        <div class="step-num">Step 05</div>
+        <div class="step-icon">🔧</div>
+        <div class="step-label">Fix Formats</div>
+        <div class="step-desc">Text → Numeric</div>
+      </div>
+      <div class="pipeline-step" style="--step-color: #3b82f6" onclick="showTooltip(this, 'IQR-based outlier detection. Remove, cap, replace with mean/median, or skip.')">
+        <div class="step-num">Step 06</div>
+        <div class="step-icon">📊</div>
+        <div class="step-label">Outliers</div>
+        <div class="step-desc">IQR · Cap · Replace</div>
+      </div>
+      <div class="pipeline-step" style="--step-color: #f43f5e" onclick="showTooltip(this, 'Save cleaned data as new file, custom path, or overwrite original.')">
+        <div class="step-num">Step 07</div>
+        <div class="step-icon">💾</div>
+        <div class="step-label">Save File</div>
+        <div class="step-desc">New · Custom · Overwrite</div>
+      </div>
+    </div>
+    <p style="text-align:center; color:#334155; font-size:0.8rem; margin-top:2rem;">Click any step to learn more</p>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">Capabilities</span>
+      <h2 class="section-title">Everything You Need</h2>
+      <p class="section-sub">Built with pure Python — no heavy ML frameworks required.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card reveal" style="--card-color: #00f5ff">
+        <div class="feature-icon">🗂️</div>
+        <div class="feature-title">Multi-Format Support</div>
+        <div class="feature-desc">Seamlessly loads CSV, Excel (.xlsx/.xls), JSON, and TSV files. Falls back to CSV for unknown extensions.</div>
+        <div class="feature-tags">
+          <span class="tag">CSV</span><span class="tag">Excel</span><span class="tag">JSON</span><span class="tag">TSV</span>
+        </div>
+      </div>
+      <div class="feature-card reveal" style="--card-color: #a855f7">
+        <div class="feature-icon">🧠</div>
+        <div class="feature-title">Auto ML Detection</div>
+        <div class="feature-desc">Automatically detects whether your target column needs Classification or Regression — no manual selection needed.</div>
+        <div class="feature-tags">
+          <span class="tag">Naive Bayes</span><span class="tag">Linear Regression</span><span class="tag">Auto-Detect</span>
+        </div>
+      </div>
+      <div class="feature-card reveal" style="--card-color: #10b981">
+        <div class="feature-icon">📈</div>
+        <div class="feature-title">Visual Outputs</div>
+        <div class="feature-desc">Generates confusion matrices, prediction probability pie charts, actual vs predicted scatter plots, and residual bar charts.</div>
+        <div class="feature-tags">
+          <span class="tag">Matplotlib</span><span class="tag">Confusion Matrix</span><span class="tag">Residuals</span>
+        </div>
+      </div>
+      <div class="feature-card reveal" style="--card-color: #f59e0b">
+        <div class="feature-icon">🔬</div>
+        <div class="feature-title">Deep Data Analysis</div>
+        <div class="feature-desc">Reports missing values, duplicates, format issues, and IQR-based outliers with per-column statistics and sample values.</div>
+        <div class="feature-tags">
+          <span class="tag">IQR Outliers</span><span class="tag">Missing Values</span><span class="tag">Duplicates</span>
+        </div>
+      </div>
+      <div class="feature-card reveal" style="--card-color: #ec4899">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Zero Dependencies ML</div>
+        <div class="feature-desc">Naive Bayes and Linear Regression implemented from scratch using only NumPy and math — no sklearn required.</div>
+        <div class="feature-tags">
+          <span class="tag">NumPy</span><span class="tag">From Scratch</span><span class="tag">Laplace Smoothing</span>
+        </div>
+      </div>
+      <div class="feature-card reveal" style="--card-color: #3b82f6">
+        <div class="feature-icon">🎯</div>
+        <div class="feature-title">Full Performance Metrics</div>
+        <div class="feature-desc">Accuracy, Precision, Recall, F1-Score per class for classification. MAE, RMSE, R² for regression.</div>
+        <div class="feature-tags">
+          <span class="tag">F1-Score</span><span class="tag">R² Score</span><span class="tag">RMSE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ML ENGINE -->
+<section id="ml">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">ML Engine</span>
+      <h2 class="section-title">Two Algorithms, One Tool</h2>
+      <p class="section-sub">PeekCodeX auto-selects the right algorithm based on your target column's data type.</p>
+    </div>
+    <div class="ml-tabs">
+      <button class="ml-tab active" onclick="switchML('nb')">Naive Bayes</button>
+      <button class="ml-tab" onclick="switchML('lr')">Linear Regression</button>
+    </div>
+
+    <!-- Naive Bayes Panel -->
+    <div class="ml-panel active" id="ml-nb">
+      <div class="ml-info reveal">
+        <h3>Naive Bayes Classifier</h3>
+        <p>Used when the target column has <strong style="color:var(--cyan)">categorical values</strong> (≤10 unique values). Applies Laplace smoothing to handle unseen feature combinations.</p>
+        <div class="ml-formula">
+<span class="comment"># Bayes Theorem with Laplace Smoothing</span>
+<span class="keyword">P</span>(class | features) ∝
+  <span class="keyword">P</span>(class) × ∏ <span class="keyword">P</span>(feature_i | class)
+
+<span class="comment"># Laplace-smoothed conditional probability</span>
+<span class="keyword">P</span>(x | class) = <span class="value">(count(x, class) + 1)</span>
+               ─────────────────────────
+               <span class="value">(count(class) + |vocab|)</span>
+
+<span class="comment"># Final prediction</span>
+<span class="keyword">argmax</span>_class [ <span class="keyword">P</span>(class) × ∏ <span class="keyword">P</span>(x_i | class) ]
+        </div>
+        <ul class="ml-steps">
+          <li><div class="ml-step-num">1</div>Compute prior probabilities P(class) for each class</li>
+          <li><div class="ml-step-num">2</div>Compute conditional probabilities with Laplace smoothing</li>
+          <li><div class="ml-step-num">3</div>Multiply priors × conditionals for each class</div></li>
+          <li><div class="ml-step-num">4</div>Normalize scores to get probabilities (sum = 1)</li>
+          <li><div class="ml-step-num">5</div>Predict class with highest probability</li>
+          <li><div class="ml-step-num">6</div>Evaluate on full dataset: accuracy, F1, confusion matrix</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="chart-container">
+          <div class="chart-title">Sample: Prediction Probability Distribution</div>
+          <canvas id="nb-chart" height="200"></canvas>
+        </div>
+        <div class="chart-container" style="margin-top:1rem">
+          <div class="chart-title">Sample: Confusion Matrix Heatmap</div>
+          <canvas id="cm-chart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Linear Regression Panel -->
+    <div class="ml-panel" id="ml-lr">
+      <div class="ml-info reveal">
+        <h3>Linear Regression</h3>
+        <p>Used when the target column is <strong style="color:var(--purple)">numeric with >10 unique values</strong>. Uses the Normal Equation (closed-form solution) with an 80/20 train-test split.</p>
+        <div class="ml-formula">
+<span class="comment"># Normal Equation (closed-form solution)</span>
+θ = <span class="value">(XᵀX)⁻¹ Xᵀy</span>
+
+<span class="comment"># Prediction</span>
+ŷ = Xθ  <span class="comment">(with bias term prepended)</span>
+
+<span class="comment"># Performance Metrics</span>
+MAE  = mean(|y - ŷ|)
+RMSE = √mean((y - ŷ)²)
+R²   = <span class="value">1 - SS_res / SS_tot</span>
+
+<span class="comment"># Train/Test Split</span>
+<span class="keyword">80%</span> train  |  <span class="keyword">20%</span> test  (random seed=42)
+        </div>
+        <ul class="ml-steps">
+          <li><div class="ml-step-num">1</div>Filter numeric features, ignore ID-like columns</li>
+          <li><div class="ml-step-num">2</div>User selects which features to include</li>
+          <li><div class="ml-step-num">3</div>80/20 random train-test split (seed=42)</li>
+          <li><div class="ml-step-num">4</div>Solve Normal Equation: θ = (XᵀX)⁻¹ Xᵀy</li>
+          <li><div class="ml-step-num">5</div>Predict on test set, compute MAE/RMSE/R²</li>
+          <li><div class="ml-step-num">6</div>Accept user input and output final prediction</li>
+        </ul>
+      </div>
+      <div class="reveal">
+        <div class="chart-container">
+          <div class="chart-title">Sample: Actual vs Predicted</div>
+          <canvas id="lr-chart" height="200"></canvas>
+        </div>
+        <div class="chart-container" style="margin-top:1rem">
+          <div class="chart-title">Sample: Residuals Distribution</div>
+          <canvas id="res-chart" height="180"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA FLOW DIAGRAM -->
+<section id="dataflow">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">Architecture</span>
+      <h2 class="section-title">Data Flow Diagram</h2>
+      <p class="section-sub">How data moves through PeekCodeX from raw file to ML prediction.</p>
+    </div>
+    <div class="flow-canvas-wrap reveal">
+      <svg id="flow-svg" viewBox="0 0 1100 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#00f5ff" opacity="0.6"/>
+          </marker>
+          <marker id="arrow-purple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#a855f7" opacity="0.6"/>
+          </marker>
+          <filter id="glow-filter">
+            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+            <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+          <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" style="stop-color:#00f5ff;stop-opacity:0.8"/>
+            <stop offset="100%" style="stop-color:#a855f7;stop-opacity:0.8"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Main flow line -->
+        <path d="M 60 200 L 1040 200" stroke="url(#grad1)" stroke-width="1.5" stroke-dasharray="6,4" opacity="0.3"/>
+
+        <!-- Node: Raw File -->
+        <g transform="translate(60,200)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.1s both; opacity:0">
+          <circle r="38" fill="#0f172a" stroke="#00f5ff" stroke-width="2"/>
+          <text y="-8" text-anchor="middle" fill="#00f5ff" font-size="18">📂</text>
+          <text y="10" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Space Grotesk">Raw</text>
+          <text y="22" text-anchor="middle" fill="#94a3b8" font-size="9" font-family="Space Grotesk">File</text>
+        </g>
+
+        <!-- Arrow -->
+        <line x1="100" y1="200" x2="148" y2="200" stroke="#00f5ff" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.6"/>
+
+        <!-- Node: Load -->
+        <g transform="translate(185,200)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.2s both; opacity:0">
+          <rect x="-45" y="-28" width="90" height="56" rx="12" fill="#0f172a" stroke="#00f5ff" stroke-width="1.5"/>
+          <text y="-6" text-anchor="middle" fill="#00f5ff" font-size="11" font-family="Space Grotesk" font-weight="600">load_file()</text>
+          <text y="10" text-anchor="middle" fill="#64748b" font-size="9" font-family="Space Grotesk">CSV/Excel/JSON/TSV</text>
+        </g>
+
+        <line x1="232" y1="200" x2="278" y2="200" stroke="#00f5ff" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.6"/>
+
+        <!-- Node: Report -->
+        <g transform="translate(315,200)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.3s both; opacity:0">
+          <rect x="-45" y="-28" width="90" height="56" rx="12" fill="#0f172a" stroke="#a855f7" stroke-width="1.5"/>
+          <text y="-6" text-anchor="middle" fill="#a855f7" font-size="10" font-family="Space Grotesk" font-weight="600">show_data_</text>
+          <text y="8" text-anchor="middle" fill="#a855f7" font-size="10" font-family="Space Grotesk" font-weight="600">report()</text>
+          <text y="22" text-anchor="middle" fill="#64748b" font-size="9" font-family="Space Grotesk">Issues detected</text>
+        </g>
+
+        <!-- Branch down: Issues found -->
+        <path d="M 315 228 L 315 290 L 550 290" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-purple)" opacity="0.5" fill="none"/>
+        <text x="390" y="310" fill="#475569" font-size="9" font-family="Space Grotesk">Issues found → Clean</text>
+
+        <line x1="362" y1="200" x2="408" y2="200" stroke="#a855f7" stroke-width="1.5" marker-end="url(#arrow-purple)" opacity="0.6"/>
+
+        <!-- Node: Clean -->
+        <g transform="translate(450,200)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.4s both; opacity:0">
+          <rect x="-50" y="-40" width="100" height="80" rx="12" fill="#0f172a" stroke="#ec4899" stroke-width="1.5"/>
+          <text y="-18" text-anchor="middle" fill="#ec4899" font-size="9" font-family="Space Grotesk" font-weight="600">CLEANING</text>
+          <text y="-4" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="Space Grotesk">Missing Values</text>
+          <text y="10" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="Space Grotesk">Duplicates</text>
+          <text y="24" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="Space Grotesk">Formats · Outliers</text>
+        </g>
+
+        <!-- Clean block from branch -->
+        <g transform="translate(590,290)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.45s both; opacity:0">
+          <rect x="-45" y="-22" width="90" height="44" rx="10" fill="#0f172a" stroke="#ec4899" stroke-width="1.5"/>
+          <text y="-4" text-anchor="middle" fill="#ec4899" font-size="9" font-family="Space Grotesk" font-weight="600">clean_*()</text>
+          <text y="10" text-anchor="middle" fill="#64748b" font-size="8" font-family="Space Grotesk">Steps 3-6</text>
+        </g>
+        <path d="M 637 290 L 700 290 L 700 240" stroke="#ec4899" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow)" opacity="0.4" fill="none"/>
+
+        <line x1="502" y1="200" x2="548" y2="200" stroke="#ec4899" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.6"/>
+
+        <!-- Node: Save -->
+        <g transform="translate(590,200)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.5s both; opacity:0">
+          <rect x="-45" y="-28" width="90" height="56" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="1.5"/>
+          <text y="-6" text-anchor="middle" fill="#10b981" font-size="11" font-family="Space Grotesk" font-weight="600">save_file()</text>
+          <text y="10" text-anchor="middle" fill="#64748b" font-size="9" font-family="Space Grotesk">Clean CSV output</text>
+        </g>
+
+        <line x1="637" y1="200" x2="683" y2="200" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrow)" opacity="0.6"/>
+
+        <!-- Node: ML -->
+        <g transform="translate(725,200)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.6s both; opacity:0">
+          <rect x="-45" y="-28" width="90" height="56" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="1.5"/>
+          <text y="-6" text-anchor="middle" fill="#f59e0b" font-size="11" font-family="Space Grotesk" font-weight="600">run_ml()</text>
+          <text y="10" text-anchor="middle" fill="#64748b" font-size="9" font-family="Space Grotesk">Auto-detect task</text>
+        </g>
+
+        <!-- Branch up: Classification -->
+        <path d="M 725 172 L 725 110 L 870 110" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow)" opacity="0.5" fill="none"/>
+        <text x="760" y="100" fill="#3b82f6" font-size="9" font-family="Space Grotesk">Categorical target</text>
+
+        <!-- Branch down: Regression -->
+        <path d="M 725 228 L 725 310 L 870 310" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-purple)" opacity="0.5" fill="none"/>
+        <text x="760" y="330" fill="#a855f7" font-size="9" font-family="Space Grotesk">Numeric target (>10 unique)</text>
+
+        <!-- Node: Classification -->
+        <g transform="translate(940,110)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.7s both; opacity:0">
+          <rect x="-60" y="-30" width="120" height="60" rx="12" fill="#0f172a" stroke="#3b82f6" stroke-width="1.5"/>
+          <text y="-8" text-anchor="middle" fill="#3b82f6" font-size="10" font-family="Space Grotesk" font-weight="600">Naive Bayes</text>
+          <text y="8" text-anchor="middle" fill="#64748b" font-size="8" font-family="Space Grotesk">Classification</text>
+          <text y="20" text-anchor="middle" fill="#64748b" font-size="8" font-family="Space Grotesk">Accuracy · F1 · CM</text>
+        </g>
+
+        <!-- Node: Regression -->
+        <g transform="translate(940,310)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.8s both; opacity:0">
+          <rect x="-60" y="-30" width="120" height="60" rx="12" fill="#0f172a" stroke="#a855f7" stroke-width="1.5"/>
+          <text y="-8" text-anchor="middle" fill="#a855f7" font-size="10" font-family="Space Grotesk" font-weight="600">Linear Regression</text>
+          <text y="8" text-anchor="middle" fill="#64748b" font-size="8" font-family="Space Grotesk">Regression</text>
+          <text y="20" text-anchor="middle" fill="#64748b" font-size="8" font-family="Space Grotesk">MAE · RMSE · R²</text>
+        </g>
+
+        <!-- Both converge to output -->
+        <path d="M 1000 110 L 1060 110 L 1060 200" stroke="#00f5ff" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.4" fill="none"/>
+        <path d="M 1000 310 L 1060 310 L 1060 200" stroke="#00f5ff" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.4" fill="none"/>
+
+        <!-- Node: Output -->
+        <g transform="translate(1060,200)" filter="url(#glow-filter)" style="animation: nodeAppear 0.5s ease 0.9s both; opacity:0">
+          <circle r="32" fill="#0f172a" stroke="#00f5ff" stroke-width="2"/>
+          <text y="-6" text-anchor="middle" fill="#00f5ff" font-size="16">🎯</text>
+          <text y="12" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="Space Grotesk">Prediction</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- CODE SHOWCASE -->
+<section id="code">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">Source Code</span>
+      <h2 class="section-title">Under the Hood</h2>
+      <p class="section-sub">Key implementation highlights from PeekCodeX.</p>
+    </div>
+    <div class="code-window reveal">
+      <div class="code-titlebar">
+        <div class="dot dot-red"></div>
+        <div class="dot dot-yellow"></div>
+        <div class="dot dot-green"></div>
+        <span class="code-filename">PeekCodeX_Combined.py</span>
+        <div class="code-tabs">
+          <button class="code-tab active" onclick="switchCode('nb')">Naive Bayes</button>
+          <button class="code-tab" onclick="switchCode('lr')">Regression</button>
+          <button class="code-tab" onclick="switchCode('detect')">Auto-Detect</button>
+          <button class="code-tab" onclick="switchCode('outlier')">Outliers</button>
+        </div>
+      </div>
+      <div class="code-body">
+
+        <!-- Naive Bayes -->
+        <div class="code-snippet active" id="code-nb"><pre><span class="cm"># ── Laplace-smoothed Naive Bayes ──────────────────────</span>
+<span class="kw">def</span> <span class="fn">run_classification</span>(data, target_col):
+    <span class="cm"># Prior probabilities P(class)</span>
+    pe = []
+    <span class="kw">for</span> val <span class="kw">in</span> unique_vals[-<span class="num">1</span>]:
+        pe.append(round((data[target_col] == val).sum() / r, <span class="num">4</span>))
+
+    <span class="cm"># Conditional probabilities with Laplace smoothing</span>
+    cond_prob = []
+    <span class="kw">for</span> i, target_value <span class="kw">in</span> enumerate(unique_vals[-<span class="num">1</span>]):
+        row = []
+        <span class="kw">for</span> j, col <span class="kw">in</span> enumerate(_used_cols):
+            numerator   = ((data[col] == inputs[j]) &amp;
+                          (data[target_col] == target_value)).sum()
+            denominator = pe[i] * r
+            v           = len(unique_vals[j])
+            <span class="cm"># Laplace: (count + 1) / (total + vocab_size)</span>
+            value = round(float((numerator + <span class="num">1</span>) /
+                               (denominator + v)), <span class="num">4</span>)
+            row.append(value)
+        cond_prob.append(row)
+
+    <span class="cm"># Score = P(class) × ∏ P(feature | class)</span>
+    raw_scores = []
+    <span class="kw">for</span> i <span class="kw">in</span> range(len(unique_vals[-<span class="num">1</span>])):
+        raw_scores.append(pe[i] * m.prod(cond_prob[i]))
+
+    <span class="cm"># Normalize to get probabilities</span>
+    total_sum = sum(raw_scores)
+    scores = [s / total_sum <span class="kw">for</span> s <span class="kw">in</span> raw_scores]
+    best_idx = scores.index(max(scores))
+    <span class="kw">return</span> unique_vals[-<span class="num">1</span>][best_idx]  <span class="cm"># Predicted class</span></pre></div>
+
+        <!-- Linear Regression -->
+        <div class="code-snippet" id="code-lr"><pre><span class="cm"># ── Normal Equation (closed-form) ─────────────────────</span>
+<span class="kw">def</span> <span class="fn">run_regression</span>(data, target_col):
+    X   = data[use_cols].values.astype(float)
+    Y   = data[target_col].values.astype(float)
+
+    <span class="cm"># Add bias column (column of 1s)</span>
+    X_b = np.column_stack([np.ones(len(X)), X])
+
+    <span class="cm"># 80/20 train-test split (reproducible)</span>
+    np.random.seed(<span class="num">42</span>)
+    indices   = np.random.permutation(len(X_b))
+    split     = int(<span class="num">0.8</span> * len(X_b))
+    X_train, X_test = X_b[indices[:split]], X_b[indices[split:]]
+    Y_train, Y_test = Y[indices[:split]],   Y[indices[split:]]
+
+    <span class="cm"># Normal Equation: θ = (XᵀX)⁻¹ Xᵀy</span>
+    theta  = np.linalg.pinv(X_train.T @ X_train) @ X_train.T @ Y_train
+    Y_pred = X_test @ theta
+
+    <span class="cm"># Performance metrics</span>
+    mae  = np.mean(np.abs(Y_test - Y_pred))
+    rmse = np.sqrt(np.mean((Y_test - Y_pred) ** <span class="num">2</span>))
+    ss_res = np.sum((Y_test - Y_pred) ** <span class="num">2</span>)
+    ss_tot = np.sum((Y_test - np.mean(Y_test)) ** <span class="num">2</span>)
+    r2   = <span class="num">1</span> - (ss_res / ss_tot)
+
+    print(f<span class="str">"MAE: {mae:.4f} | RMSE: {rmse:.4f} | R²: {r2:.4f}"</span>)</pre></div>
+
+        <!-- Auto-Detect -->
+        <div class="code-snippet" id="code-detect"><pre><span class="cm"># ── Auto-detect Classification vs Regression ──────────</span>
+<span class="kw">def</span> <span class="fn">run_ml</span>(df):
+    <span class="cm"># User picks target column</span>
+    target_col = df.columns[int(t) - <span class="num">1</span>]
+
+    <span class="cm"># Reorder: target column goes last</span>
+    cols = [c <span class="kw">for</span> c <span class="kw">in</span> df.columns <span class="kw">if</span> c != target_col] + [target_col]
+    data = df[cols].copy().dropna().reset_index(drop=<span class="kw">True</span>)
+
+    target_series     = data.iloc[:, -<span class="num">1</span>]
+    is_numeric_target = pd.api.types.is_numeric_dtype(target_series)
+    unique_target     = target_series.nunique()
+
+    <span class="cm"># Decision rule:</span>
+    <span class="cm">#   Numeric + >10 unique values → Regression</span>
+    <span class="cm">#   Otherwise                  → Classification</span>
+    <span class="kw">if</span> is_numeric_target <span class="kw">and</span> unique_target > <span class="num">10</span>:
+        task = <span class="str">"regression"</span>
+    <span class="kw">else</span>:
+        task = <span class="str">"classification"</span>
+
+    print(f<span class="str">"  Task Selected: {task.upper()}"</span>)
+
+    <span class="kw">if</span> task == <span class="str">"classification"</span>:
+        run_classification(data, target_col)
+    <span class="kw">else</span>:
+        run_regression(data, target_col)</pre></div>
+
+        <!-- Outliers -->
+        <div class="code-snippet" id="code-outlier"><pre><span class="cm"># ── IQR-based Outlier Detection ───────────────────────</span>
+<span class="kw">def</span> <span class="fn">fix_outliers</span>(df, outlier_cols):
+    <span class="kw">for</span> col, count, low, high <span class="kw">in</span> outlier_cols:
+        <span class="cm"># IQR boundaries already computed in show_data_report()</span>
+        mask = (df[col] < low) | (df[col] > high)
+
+        <span class="cm"># User chooses strategy:</span>
+        <span class="kw">if</span> choice == <span class="num">1</span>:   <span class="cm"># Remove rows</span>
+            df = df[~mask].reset_index(drop=<span class="kw">True</span>)
+
+        <span class="kw">elif</span> choice == <span class="num">2</span>: <span class="cm"># Cap to boundaries</span>
+            df[col] = df[col].clip(lower=low, upper=high)
+
+        <span class="kw">elif</span> choice == <span class="num">3</span>: <span class="cm"># Replace with mean</span>
+            mean_val = df[col][~mask].mean()
+            df.loc[mask, col] = mean_val
+
+        <span class="kw">elif</span> choice == <span class="num">4</span>: <span class="cm"># Replace with median</span>
+            med_val = df[col][~mask].median()
+            df.loc[mask, col] = med_val
+
+<span class="cm"># ── IQR Computation (in show_data_report) ─────────────</span>
+<span class="kw">for</span> col <span class="kw">in</span> df.select_dtypes(include=[np.number]).columns:
+    Q1  = df[col].quantile(<span class="num">0.25</span>)
+    Q3  = df[col].quantile(<span class="num">0.75</span>)
+    IQR = Q3 - Q1
+    low  = Q1 - <span class="num">1.5</span> * IQR   <span class="cm"># Lower fence</span>
+    high = Q3 + <span class="num">1.5</span> * IQR   <span class="cm"># Upper fence</span>
+    count = ((df[col] < low) | (df[col] > high)).sum()</pre></div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METRICS -->
+<section id="metrics">
+  <div class="container">
+    <div class="reveal">
+      <span class="section-tag">Performance</span>
+      <h2 class="section-title">What PeekCodeX Measures</h2>
+      <p class="section-sub">Comprehensive evaluation metrics for both ML tasks.</p>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-card reveal" style="--m-color: #00f5ff">
+        <div class="metric-value" data-target="100">0</div>
+        <div class="metric-label">Accuracy</div>
+        <div class="metric-sub">% correct predictions on dataset</div>
+      </div>
+      <div class="metric-card reveal" style="--m-color: #a855f7">
+        <div class="metric-value" data-target="F1">—</div>
+        <div class="metric-label">F1-Score</div>
+        <div class="metric-sub">Harmonic mean of Precision & Recall</div>
+      </div>
+      <div class="metric-card reveal" style="--m-color: #10b981">
+        <div class="metric-value" data-target="R²">—</div>
+        <div class="metric-label">R² Score</div>
+        <div class="metric-sub">Variance explained by the model</div>
+      </div>
+      <div class="metric-card reveal" style="--m-color: #f59e0b">
+        <div class="metric-value" data-target="MAE">—</div>
+        <div class="metric-label">MAE / RMSE</div>
+        <div class="metric-sub">Mean absolute & root mean squared error</div>
+      </div>
+    </div>
+
+    <!-- Progress bars -->
+    <div class="reveal" style="margin-top:3rem; display:grid; grid-template-columns:1fr 1fr; gap:2rem">
+      <div>
+        <h3 style="font-size:1rem; font-weight:600; margin-bottom:1.5rem; color:#94a3b8">Classification Metrics</h3>
+        <div class="progress-wrap">
+          <div class="progress-item">
+            <div class="progress-label"><span>Accuracy</span><span>~85-95%</span></div>
+            <div class="progress-bar"><div class="progress-fill" data-width="90"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Precision</span><span>~80-92%</span></div>
+            <div class="progress-bar"><div class="progress-fill" data-width="86"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Recall</span><span>~78-90%</span></div>
+            <div class="progress-bar"><div class="progress-fill" data-width="84"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>F1-Score</span><span>~79-91%</span></div>
+            <div class="progress-bar"><div class="progress-fill" data-width="85"></div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="font-size:1rem; font-weight:600; margin-bottom:1.5rem; color:#94a3b8">Regression Metrics</h3>
+        <div class="progress-wrap">
+          <div class="progress-item">
+            <div class="progress-label"><span>R² Score</span><span>~0.75-0.95</span></div>
+            <div class="progress-bar"><div class="progress-fill" data-width="85"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Low MAE</span><span>Dataset-dependent</span></div>
+            <div class="progress-bar"><div class="progress-fill" data-width="78"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Low RMSE</span><span>Dataset-dependent</span></div>
+            <div class="progress-bar"><div class="progress-fill" data-width="75"></div></div>
+          </div>
+          <div class="progress-item">
+            <div class="progress-label"><span>Train/Test Split</span><span>80% / 20%</span></div>
+            <div class="progress-bar"><div class="progress-fill" data-width="80"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual reveal">
+        <canvas id="about-canvas"></canvas>
+      </div>
+      <div class="about-text reveal">
+        <span class="section-tag">About the Project</span>
+        <h2>Built for Real-World Data Problems</h2>
+        <p>PeekCodeX was designed to bridge the gap between raw, messy datasets and actionable ML predictions — all through a clean, interactive command-line interface.</p>
+        <p>No heavy frameworks. No complex setup. Just Python, NumPy, Pandas, and Matplotlib — implementing everything from scratch.</p>
+        <ul class="about-list">
+          <li>Naive Bayes implemented from scratch with Laplace smoothing</li>
+          <li>Linear Regression via Normal Equation (no sklearn)</li>
+          <li>Interactive CLI with guided step-by-step cleaning</li>
+          <li>Supports 4 file formats out of the box</li>
+          <li>Full confusion matrix + per-class metrics</li>
+          <li>Actual vs Predicted + Residuals visualization</li>
+          <li>Auto-detects ML task from target column type</li>
+          <li>Handles ID-like columns intelligently</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">PeekCodeX</div>
+  <p class="footer-sub">Data Cleaner + ML Predictor · Built with Python, NumPy, Pandas & Matplotlib</p>
+  <p style="color:#1e293b; font-size:0.75rem; margin-top:0.5rem;">Presented with ❤️ — Class Presentation 2026</p>
+</footer>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+// ══════════════════════════════════════════════════════
+//  THREE.JS HERO BACKGROUND
+// ══════════════════════════════════════════════════════
+(function() {
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 30;
+
+  // Particle system
+  const particleCount = 2000;
+  const positions = new Float32Array(particleCount * 3);
+  const colors = new Float32Array(particleCount * 3);
+  const sizes = new Float32Array(particleCount);
+
+  const colorPalette = [
+    new THREE.Color('#00f5ff'),
+    new THREE.Color('#a855f7'),
+    new THREE.Color('#ec4899'),
+    new THREE.Color('#3b82f6'),
+    new THREE.Color('#10b981'),
+  ];
+
+  for (let i = 0; i < particleCount; i++) {
+    positions[i * 3]     = (Math.random() - 0.5) * 100;
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 100;
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 60;
+    const c = colorPalette[Math.floor(Math.random() * colorPalette.length)];
+    colors[i * 3]     = c.r;
+    colors[i * 3 + 1] = c.g;
+    colors[i * 3 + 2] = c.b;
+    sizes[i] = Math.random() * 2 + 0.5;
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
+
+  const mat = new THREE.PointsMaterial({
+    size: 0.3, vertexColors: true, transparent: true,
+    opacity: 0.7, sizeAttenuation: true
+  });
+
+  const particles = new THREE.Points(geo, mat);
+  scene.add(particles);
+
+  // Floating wireframe shapes
+  const shapes = [];
+  const shapeGeos = [
+    new THREE.IcosahedronGeometry(3, 0),
+    new THREE.OctahedronGeometry(2.5, 0),
+    new THREE.TetrahedronGeometry(2, 0),
+  ];
+  const shapeColors = ['#00f5ff', '#a855f7', '#ec4899'];
+
+  shapeGeos.forEach((g, i) => {
+    const m = new THREE.MeshBasicMaterial({
+      color: shapeColors[i], wireframe: true, transparent: true, opacity: 0.15
+    });
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.set(
+      (Math.random() - 0.5) * 40,
+      (Math.random() - 0.5) * 20,
+      (Math.random() - 0.5) * 10 - 5
+    );
+    mesh.userData = { speed: Math.random() * 0.005 + 0.002, floatSpeed: Math.random() * 0.003 };
+    scene.add(mesh);
+    shapes.push(mesh);
+  });
+
+  // Mouse parallax
+  let mouseX = 0, mouseY = 0;
+  document.addEventListener('mousemove', e => {
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+  });
+
+  let t = 0;
+  function animate() {
+    requestAnimationFrame(animate);
+    t += 0.005;
+
+    particles.rotation.y = t * 0.05 + mouseX * 0.1;
+    particles.rotation.x = mouseY * 0.05;
+
+    shapes.forEach((s, i) => {
+      s.rotation.x += s.userData.speed;
+      s.rotation.y += s.userData.speed * 1.3;
+      s.position.y += Math.sin(t + i) * s.userData.floatSpeed;
+    });
+
+    camera.position.x += (mouseX * 3 - camera.position.x) * 0.02;
+    camera.position.y += (-mouseY * 2 - camera.position.y) * 0.02;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+// ══════════════════════════════════════════════════════
+//  ABOUT CANVAS — 3D ROTATING NEURAL NET
+// ══════════════════════════════════════════════════════
+(function() {
+  const canvas = document.getElementById('about-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const nodes = [];
+  const edges = [];
+  const layers = [3, 5, 4, 2];
+  const colors = ['#00f5ff', '#a855f7', '#ec4899', '#10b981'];
+
+  // Build nodes
+  layers.forEach((count, li) => {
+    const x = (li / (layers.length - 1)) * 0.8 + 0.1;
+    for (let ni = 0; ni < count; ni++) {
+      const y = (ni / (count - 1 || 1)) * 0.7 + 0.15;
+      nodes.push({ lx: x, ly: y, color: colors[li], layer: li, phase: Math.random() * Math.PI * 2 });
+    }
+  });
+
+  // Build edges
+  let idx = 0;
+  layers.forEach((count, li) => {
+    if (li === layers.length - 1) return;
+    const nextCount = layers[li + 1];
+    const startIdx = layers.slice(0, li).reduce((a, b) => a + b, 0);
+    const nextIdx  = startIdx + count;
+    for (let a = 0; a < count; a++) {
+      for (let b = 0; b < nextCount; b++) {
+        edges.push({ from: startIdx + a, to: nextIdx + b, phase: Math.random() * Math.PI * 2 });
+      }
+    }
+  });
+
+  let t = 0;
+  function draw() {
+    requestAnimationFrame(draw);
+    t += 0.02;
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw edges
+    edges.forEach(e => {
+      const a = nodes[e.from], b = nodes[e.to];
+      const ax = a.lx * W, ay = a.ly * H;
+      const bx = b.lx * W, by = b.ly * H;
+      const alpha = (Math.sin(t + e.phase) + 1) / 2 * 0.4 + 0.05;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.strokeStyle = `rgba(0,245,255,${alpha})`;
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+    });
+
+    // Draw nodes
+    nodes.forEach(n => {
+      const x = n.lx * W, y = n.ly * H;
+      const pulse = Math.sin(t * 1.5 + n.phase) * 3;
+      const r = 10 + pulse;
+
+      // Glow
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, r * 2.5);
+      grad.addColorStop(0, n.color + 'aa');
+      grad.addColorStop(1, n.color + '00');
+      ctx.beginPath();
+      ctx.arc(x, y, r * 2.5, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Core
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.strokeStyle = n.color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    // Animated signal dot
+    const signalEdge = edges[Math.floor(t * 3) % edges.length];
+    if (signalEdge) {
+      const a = nodes[signalEdge.from], b = nodes[signalEdge.to];
+      const progress = (t * 2) % 1;
+      const sx = a.lx * W + (b.lx * W - a.lx * W) * progress;
+      const sy = a.ly * H + (b.ly * H - a.ly * H) * progress;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+    }
+  }
+  draw();
+})();
+
+// ══════════════════════════════════════════════════════
+//  CHART.JS CHARTS
+// ══════════════════════════════════════════════════════
+// Naive Bayes probability chart
+new Chart(document.getElementById('nb-chart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Yes', 'No', 'Maybe'],
+    datasets: [{
+      data: [62.3, 28.1, 9.6],
+      backgroundColor: ['rgba(0,245,255,0.8)', 'rgba(168,85,247,0.8)', 'rgba(236,72,153,0.8)'],
+      borderColor: ['#00f5ff', '#a855f7', '#ec4899'],
+      borderWidth: 2,
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: {
+      legend: { labels: { color: '#94a3b8', font: { family: 'Space Grotesk', size: 11 } } }
+    },
+    cutout: '60%'
+  }
+});
+
+// Confusion matrix as grouped bar
+new Chart(document.getElementById('cm-chart'), {
+  type: 'bar',
+  data: {
+    labels: ['Yes', 'No'],
+    datasets: [
+      { label: 'Predicted Yes', data: [45, 5], backgroundColor: 'rgba(0,245,255,0.7)', borderRadius: 6 },
+      { label: 'Predicted No',  data: [8, 42],  backgroundColor: 'rgba(168,85,247,0.7)', borderRadius: 6 },
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Space Grotesk', size: 10 } } } },
+    scales: {
+      x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+
+// Linear Regression scatter
+const actualVals  = [10,15,20,25,30,35,40,45,50,55,60,65,70,75,80];
+const predictVals = [11,14,21,24,31,34,41,44,51,54,61,64,71,74,79];
+new Chart(document.getElementById('lr-chart'), {
+  type: 'scatter',
+  data: {
+    datasets: [
+      {
+        label: 'Predictions',
+        data: actualVals.map((a, i) => ({ x: a, y: predictVals[i] })),
+        backgroundColor: 'rgba(0,245,255,0.7)',
+        pointRadius: 6, pointHoverRadius: 8
+      },
+      {
+        label: 'Perfect Fit',
+        data: [{ x: 10, y: 10 }, { x: 80, y: 80 }],
+        type: 'line', borderColor: '#f43f5e', borderDash: [5, 3],
+        borderWidth: 2, pointRadius: 0, fill: false
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Space Grotesk', size: 10 } } } },
+    scales: {
+      x: { title: { display: true, text: 'Actual', color: '#64748b' }, ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { title: { display: true, text: 'Predicted', color: '#64748b' }, ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+
+// Residuals bar chart
+const residuals = actualVals.map((a, i) => a - predictVals[i]);
+new Chart(document.getElementById('res-chart'), {
+  type: 'bar',
+  data: {
+    labels: actualVals.map(v => v.toString()),
+    datasets: [{
+      label: 'Residual',
+      data: residuals,
+      backgroundColor: residuals.map(r => r >= 0 ? 'rgba(16,185,129,0.7)' : 'rgba(244,63,94,0.7)'),
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: true,
+    plugins: { legend: { labels: { color: '#94a3b8', font: { family: 'Space Grotesk', size: 10 } } } },
+    scales: {
+      x: { ticks: { color: '#64748b', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+      y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+    }
+  }
+});
+
+// ══════════════════════════════════════════════════════
+//  TAB SWITCHING
+// ══════════════════════════════════════════════════════
+function switchML(tab) {
+  document.querySelectorAll('.ml-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.ml-panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('ml-' + tab).classList.add('active');
+}
+
+function switchCode(tab) {
+  document.querySelectorAll('.code-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.code-snippet').forEach(s => s.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('code-' + tab).classList.add('active');
+}
+
+// ══════════════════════════════════════════════════════
+//  TOOLTIP
+// ══════════════════════════════════════════════════════
+function showTooltip(el, text) {
+  const tip = document.getElementById('tooltip');
+  tip.textContent = text;
+  const rect = el.getBoundingClientRect();
+  tip.style.left = (rect.left + rect.width / 2 - 110) + 'px';
+  tip.style.top  = (rect.bottom + window.scrollY + 10) + 'px';
+  tip.classList.add('show');
+  setTimeout(() => tip.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════════════════════════════════
+//  SCROLL REVEAL
+// ══════════════════════════════════════════════════════
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // Animate progress bars
+      e.target.querySelectorAll('.progress-fill').forEach(bar => {
+        bar.style.width = bar.dataset.width + '%';
+      });
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ══════════════════════════════════════════════════════
+//  COUNTER ANIMATION
+// ══════════════════════════════════════════════════════
+function animateCounter(el, target, suffix = '') {
+  let current = 0;
+  const step = target / 60;
+  const timer = setInterval(() => {
+    current = Math.min(current + step, target);
+    el.textContent = Math.floor(current) + suffix;
+    if (current >= target) clearInterval(timer);
+  }, 16);
+}
+
+const heroObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('[data-count]').forEach(el => {
+        animateCounter(el, parseInt(el.dataset.count));
+      });
+      heroObserver.disconnect();
+    }
+  });
+}, { threshold: 0.5 });
+heroObserver.observe(document.getElementById('hero'));
+
+// Metric cards counter
+const metricObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.querySelectorAll('[data-target]').forEach(el => {
+        const t = el.dataset.target;
+        if (!isNaN(t)) animateCounter(el, parseInt(t), '%');
+        else el.textContent = t;
+      });
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('#metrics').forEach(s => metricObserver.observe(s));
+
+// ══════════════════════════════════════════════════════
+//  SVG NODE ANIMATION
+// ══════════════════════════════════════════════════════
+document.querySelectorAll('#flow-svg g').forEach((g, i) => {
+  g.style.animationDelay = (i * 0.1) + 's';
+  g.style.opacity = '1';
+});
+
+// ══════════════════════════════════════════════════════
+//  SMOOTH ACTIVE NAV
+// ══════════════════════════════════════════════════════
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 200) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--cyan)' : '';
+  });
+});
+</script>
+</body>
+</html>
